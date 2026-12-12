@@ -67,7 +67,7 @@ export default function TabSectionsClient({
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-6 py-4 text-sm font-bold transition whitespace-nowrap border-b-2 cursor-pointer ${
+              className={`flex items-center gap-2 px-4 py-4 text-sm font-bold transition whitespace-nowrap border-b-2 cursor-pointer ${
                 isActive
                   ? "border-sky-600 text-sky-600 dark:text-sky-400"
                   : "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
@@ -87,7 +87,7 @@ export default function TabSectionsClient({
         })}
       </div>
 
-      <div className="p-6">
+      <div className="p-3">
         {/* Description */}
         <div className={activeTab === "desc" ? "block" : "hidden"}>
           <div className="prose prose-sm max-w-none dark:prose-invert text-gray-700 dark:text-gray-300 leading-8">

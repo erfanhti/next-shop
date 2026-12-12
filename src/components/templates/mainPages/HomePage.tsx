@@ -29,7 +29,7 @@ function HomePage({
     <div>
       <div className="container mx-auto flex flex-col gap-10 p-4 md:gap-14">
         <ScrollReveal>
-          <section className="flex flex-col gap-4 overflow-hidden rounded-3xl bg-linear-to-l from-sky-700 via-sky-600 to-sky-500 p-4 shadow-lg dark:from-sky-900 dark:via-sky-800 dark:to-sky-700 sm:gap-6 sm:p-6 lg:grid lg:grid-cols-[0.8fr_1.6fr] lg:items-center lg:gap-4 lg:p-7 xl:grid-cols-[0.75fr_1.75fr]">
+          <section className="flex flex-col max-sm:-mx-4 max-sm:-mt-4 max-sm:rounded-none rounded-2xl gap-4 overflow-hidden bg-linear-to-l from-sky-700 via-sky-600 to-sky-500 p-4 shadow-lg dark:from-sky-900 dark:via-sky-800 dark:to-sky-700 sm:gap-6 sm:p-6 lg:grid lg:grid-cols-[0.8fr_1.6fr] lg:items-center lg:gap-4 lg:p-7 xl:grid-cols-[0.75fr_1.75fr]">
             <div className="order-2 flex flex-col items-start gap-3 text-right sm:gap-4 lg:order-1 lg:pr-2">
               <span className="rounded-full bg-white/15 px-3 py-1.5 text-xs font-bold text-white backdrop-blur-sm">
                 فروشگاه اینترنتی نکست شاپ
@@ -100,7 +100,7 @@ function HomePage({
                 icon={PercentCircle}
                 iconColor="bg-red-500"
                 title="تخفیف‌های محدود"
-                subtitle="تخفیف‌های جذاب، تا وقتی کالا موجود است"
+                subtitle="تخفیف‌های جذاب"
                 href="/filter?hasDiscount=true&sort=discount_desc"
               />
               <ProductRow products={discounted} />

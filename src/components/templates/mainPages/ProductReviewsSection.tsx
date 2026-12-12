@@ -98,7 +98,7 @@ export default function ProductReviewsSection({
         <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6">
           <div className="flex flex-col sm:flex-row gap-6 items-center">
             {/* Overall score */}
-            <div className="flex flex-col items-center justify-center bg-sky-50 dark:bg-sky-900/20 rounded-2xl p-6 min-w-35 text-center shrink-0">
+            <div className="flex flex-col items-center justify-center bg-sky-50 dark:bg-sky-900/20 rounded-2xl p-4 min-w-35 text-center shrink-0">
               <span className="text-5xl font-black text-sky-700 dark:text-sky-400">
                 {e2p(rating.toFixed(1))}
               </span>
@@ -161,7 +161,7 @@ export default function ProductReviewsSection({
       )}
 
       {/* Submit Review Form */}
-      <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6">
+      <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-4">
         <h3 className="font-bold text-gray-800 dark:text-gray-200 mb-4 flex items-center gap-2">
           <MessageSquare size={18} className="text-sky-500" />
           ثبت دیدگاه
