@@ -15,6 +15,13 @@ export function createPageMetadata(
       siteName,
       locale: "fa_IR",
       type: "website",
+      images: [
+        {
+          url: "../../public/images/image.JPG",
+          width: 1200,
+          height: 630,
+        },
+      ],
     },
   };
 }
