@@ -18,6 +18,13 @@ export const metadata: Metadata = {
     siteName: "نکست شاپ",
     locale: "fa_IR",
     type: "website",
+    images: [
+      {
+        url: "/images/image.JPG",
+        width: 1200,
+        height: 630,
+      },
+    ],
   },
 };
 
