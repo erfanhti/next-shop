@@ -1,7 +1,8 @@
 "use client";
 
-import { deleteReview, replyToReview } from "@/actions/reviewActions";
+import { replyToReview } from "@/actions/reviewActions";
 import Pagination from "@/components/modules/Pagination";
+import ConfirmModal from "@/components/modules/modals/ConfirmModal";
 import { e2p } from "@/utils/replaceNumbers";
 import { MessageSquare, Star, Trash2 } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -84,22 +85,10 @@ export default function AdminReviewsPage(props: AdminReviewsPageProps) {
     }
   }
 
-  async function removeReview(reviewId: string) {
-    if (!window.confirm("این نظر و پاسخ آن حذف شود؟")) return;
-    setBusyId(reviewId);
-    try {
-      const result = await deleteReview(reviewId);
-      if (!result.success) {
-        toast.error(result.message);
-        return;
-      }
-      toast.success(result.message);
-      router.refresh();
-    } catch {
-      toast.error("حذف نظر انجام نشد. دوباره تلاش کنید.");
-    } finally {
-      setBusyId(null);
-    }
+  function requestReviewDeletion(reviewId: string) {
+    const params = new URLSearchParams(window.location.search);
+    params.set("deleteId", reviewId);
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   }
 
   return (
@@ -259,7 +248,7 @@ export default function AdminReviewsPage(props: AdminReviewsPageProps) {
                   <button
                     type="button"
                     disabled={busyId === review._id}
-                    onClick={() => void removeReview(review._id)}
+                    onClick={() => requestReviewDeletion(review._id)}
                     className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-600 transition-all hover:border-red-400 hover:bg-red-100 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300 dark:hover:bg-red-900/40 dark:focus-visible:ring-offset-gray-800"
                   >
                     <Trash2 size={16} /> حذف نظر
@@ -273,6 +262,7 @@ export default function AdminReviewsPage(props: AdminReviewsPageProps) {
       {totalPages > 1 && (
         <Pagination currentPage={currentPage} totalPages={totalPages} />
       )}
+      <ConfirmModal actionType="review" />
     </section>
   );
 }

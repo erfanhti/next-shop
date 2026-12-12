@@ -1,4 +1,5 @@
 import { deleteProduct } from "@/actions/productActions";
+import { deleteReview } from "@/actions/reviewActions";
 import { deleteUser } from "@/actions/userActions";
 import { deleteCategory } from "@/actions/categoryActions";
 import { deleteCoupon } from "@/actions/couponActions";
@@ -47,6 +48,11 @@ export const actionConfig = {
     message:
       "آیا از حذف این روش ارسال اطمینان دارید؟ این عملیات غیر قابل بازگشت است",
     deleteAction: deleteShippingMethod,
+  },
+  review: {
+    title: "آیا این دیدگاه حذف شود؟",
+    message: "با حذف این دیدگاه، متن و پاسخ مدیر آن برای همیشه پاک می‌شود.",
+    deleteAction: deleteReview,
   },
 } satisfies Record<
   string,
