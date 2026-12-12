@@ -17,7 +17,7 @@ export function createPageMetadata(
       type: "website",
       images: [
         {
-          url: "../../public/images/image.JPG",
+          url: "/images/image.JPG",
           width: 1200,
           height: 630,
         },
