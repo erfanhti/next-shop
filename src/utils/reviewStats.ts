@@ -2,7 +2,7 @@ import "server-only";
 
 import mongoose from "mongoose";
 import Product from "@/models/Product";
-import Review from "@/models/Review";
+import ProductRating from "@/models/ProductRating";
 import ReviewStatsJob from "@/models/ReviewStatsJob";
 import connectDB from "@/utils/connectDB";
 import ReviewStatsCursor from "@/models/ReviewStatsCursor";
@@ -30,11 +30,11 @@ export async function enqueueReviewStatsRepair(productId: string): Promise<void>
 
 export async function rebuildReviewStats(productId: string): Promise<void> {
   const objectId = new mongoose.Types.ObjectId(productId);
-  const stats = await Review.aggregate<ReviewStats>([
+  const stats = await ProductRating.aggregate<ReviewStats>([
     { $match: { product: objectId } },
     {
       $group: {
-        _id: "$product",
+        _id: null,
         numReviews: { $sum: 1 },
         avgRating: { $avg: "$rating" },
       },

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Star, MessageSquare } from "lucide-react";
 import { submitReview } from "@/actions/reviewActions";
@@ -13,9 +13,10 @@ export interface ProductReview {
     _id: string;
     name: string;
   };
-  rating: number;
   comment?: string;
   createdAt?: string;
+  adminReply?: string;
+  adminRepliedAt?: string | null;
 }
 
 interface ProductReviewsSectionProps {
@@ -24,6 +25,10 @@ interface ProductReviewsSectionProps {
   initialReviews: ProductReview[];
   rating: number;
   reviewCount: number;
+  targetReviewId?: string;
+  ratings: Array<{ rating: number }>;
+  currentUserRating: number;
+  commentCount: number;
 }
 
 export default function ProductReviewsSection({
@@ -32,9 +37,13 @@ export default function ProductReviewsSection({
   initialReviews,
   rating,
   reviewCount,
+  targetReviewId,
+  ratings,
+  currentUserRating,
+  commentCount,
 }: ProductReviewsSectionProps) {
   const [starHover, setStarHover] = useState<number>(0);
-  const [selectedRating, setSelectedRating] = useState<number>(0);
+  const [selectedRating, setSelectedRating] = useState<number>(currentUserRating);
 
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -42,13 +51,21 @@ export default function ProductReviewsSection({
   const router = useRouter();
   const reviews = initialReviews;
 
+  useEffect(() => {
+    if (!targetReviewId) return;
+    const target = document.getElementById(`product-review-${targetReviewId}`);
+    target?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [targetReviewId, reviews]);
+
+  useEffect(() => setSelectedRating(currentUserRating), [currentUserRating]);
+
   // تعداد نظرات بر اساس امتیاز
   const dist = [5, 4, 3, 2, 1].map((star) => ({
     star,
-    count: reviews.filter((review) => review.rating === star).length,
+    count: ratings.filter((item) => item.rating === star).length,
   }));
 
-  const totalForDist = reviews.length;
+  const totalForDist = ratings.length;
 
   const formAction = async (formData: FormData): Promise<void> => {
     if (!userId) {
@@ -78,7 +95,6 @@ export default function ProductReviewsSection({
 
       if (res.success) {
         toast.success(res.message);
-        setSelectedRating(0);
         setStarHover(0);
         formRef.current?.reset();
         router.refresh();
@@ -89,7 +105,6 @@ export default function ProductReviewsSection({
   };
 
   const totalReviews = reviewCount;
-  const totalTextReviews = reviews.filter((review) => review.comment?.trim()).length;
 
   return (
     <div className="space-y-6">
@@ -164,8 +179,11 @@ export default function ProductReviewsSection({
       <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-4">
         <h3 className="font-bold text-gray-800 dark:text-gray-200 mb-4 flex items-center gap-2">
           <MessageSquare size={18} className="text-sky-500" />
-          ثبت دیدگاه
+          ثبت امتیاز و دیدگاه
         </h3>
+        <p className="mb-4 text-xs leading-6 text-gray-500 dark:text-gray-400">
+          برای هر محصول یک امتیاز دارید که با انتخاب دوباره به‌روزرسانی می‌شود؛ دیدگاه‌های متنی را می‌توانید هرچند بار بخواهید ثبت کنید.
+        </p>
 
         <form
           ref={formRef}
@@ -239,12 +257,13 @@ export default function ProductReviewsSection({
       </div>
 
       {/* Reviews List */}
-      {totalTextReviews > 0 ? (
+      {commentCount > 0 ? (
         <div className="space-y-3">
-          {reviews.filter((review) => review.comment?.trim()).map((rev) => (
+          {reviews.map((rev) => (
             <div
+              id={`product-review-${rev._id}`}
               key={rev._id}
-              className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-5"
+              className={`scroll-mt-24 bg-white dark:bg-gray-800 rounded-2xl border p-5 transition ${targetReviewId === rev._id ? "border-amber-400 ring-2 ring-amber-200 dark:ring-amber-900" : "border-gray-200 dark:border-gray-700"}`}
             >
               <div className="flex items-start gap-3">
                 {/* Avatar */}
@@ -267,26 +286,18 @@ export default function ProductReviewsSection({
                     </span>
                   </div>
 
-                  {/* Stars */}
-                  <div className="flex gap-0.5 mb-2">
-                    {[1, 2, 3, 4, 5].map((s) => (
-                      <Star
-                        key={s}
-                        size={13}
-                        className={
-                          s <= rev.rating
-                            ? "fill-yellow-400 text-yellow-400"
-                            : "text-gray-300 dark:text-gray-600"
-                        }
-                      />
-                    ))}
-                  </div>
-
                   {/* Comment */}
-                  {rev.comment && (
+                  {rev.comment?.trim() && (
                     <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
                       {rev.comment}
                     </p>
+                  )}
+                  {rev.adminReply && (
+                    <div className="mt-4 rounded-xl border-r-4 border-sky-500 bg-sky-50 p-4 dark:bg-sky-950/30">
+                      <p className="mb-1 text-xs font-bold text-sky-700 dark:text-sky-300">پاسخ مدیر</p>
+                      <p className="whitespace-pre-wrap text-sm leading-relaxed text-gray-700 dark:text-gray-200">{rev.adminReply}</p>
+                      {rev.adminRepliedAt && <p className="mt-2 text-xs text-gray-400">{e2p(new Date(rev.adminRepliedAt).toLocaleDateString("fa-IR"))}</p>}
+                    </div>
                   )}
                 </div>
               </div>

@@ -7,6 +7,7 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { notFound } from "next/navigation";
 import ErrorPage from "@/components/templates/ErrorPage";
 import Review from "@/models/Review";
+import ProductRating from "@/models/ProductRating";
 import Wishlist from "@/models/Wishlist";
 import { Suspense } from "react";
 import PageSkeleton from "@/components/skeletons/PageSkeletons";
@@ -86,10 +87,12 @@ async function ProductDetailsContent({ params }) {
     const product = await Product.findOne({ _id: id }).populate("category");
     if (!product) notFound();
 
-    const [reviews, cart, wishlist, relatedProductsRaw] = await Promise.all([
+    const [reviews, ratings, userRating, cart, wishlist, relatedProductsRaw] = await Promise.all([
       Review.find({ product: id })
         .populate("user", "name")
         .sort({ createdAt: -1 }),
+      ProductRating.find({ product: id }).select("rating").lean(),
+      userId ? ProductRating.findOne({ product: id, user: userId }).select("rating").lean() : null,
       userId ? Cart.findOne({ userId }).lean() : null,
       userId ? Wishlist.findOne({ userId }).lean() : null,
       Product.find({
@@ -119,6 +122,8 @@ async function ProductDetailsContent({ params }) {
       <HomeProductDetail
         product={serialize(product)}
         productReviews={serialize(reviews)}
+        productRatings={serialize(ratings)}
+        currentUserRating={userRating?.rating ?? 0}
         initialInCart={initialInCart}
         initialIsFavorite={initialIsFavorite}
         currentUserId={userId}

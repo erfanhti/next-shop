@@ -18,6 +18,7 @@ import {
   ShoppingBag,
   Truck,
   MessageSquare,
+  MessageCircle,
   Store,
   UserIcon,
   Bell,
@@ -50,6 +51,7 @@ const navItems: NavItem[] = [
     icon: Truck,
   },
   { href: "/panel/tickets", label: "مدیریت تیکت‌ها", icon: MessageSquare },
+  { href: "/panel/reviews", label: "مدیریت نظرها", icon: MessageCircle },
   { href: "/panel/notifications", label: "اعلان‌ها", icon: Bell },
 ];
 

@@ -176,7 +176,7 @@ Important domain boundaries:
 - `walletActions.ts` exposes authorized wallet operations; `src/services/walletService.ts` owns internal balance mutations and transaction creation.
 - `profileActions.ts` owns profile, password, and embedded-address mutations.
 - `productActions.ts`, `categoryActions.ts`, `couponActions.ts`, and `ShippingMethodActions.ts` own admin catalog configuration.
-- `reviewActions.ts` owns review creation and product rating aggregation.
+- `reviewActions.ts` owns independent comment creation and rating upserts, administrator review management/replies, notifications, comment deletion, and product rating aggregation. `ProductRating` stores one current rating per user/product; `Review` stores unlimited comments.
 - `emailActions.ts` contains authorized Server Action entry points; `src/services/emailService.ts` and `src/emails` own internal email delivery.
 - `src/services/*` contains server-only implementation modules that must not be exposed as public Server Actions.
 

@@ -19,6 +19,8 @@ Sources: [`proxy.ts`](../src/proxy.ts), [`dashboard/layout.tsx`](../src/app/dash
 
 ## 2. Products, Pricing, and Cart
 
+- Product comments are visible immediately after submission. Each user has one current rating per product; changing the score updates that rating. Users may submit any number of comments independently of their rating. Product rating totals and averages use unique user ratings, not comments. An administrator reply is public and is displayed below the matching comment. Deleting a comment does not delete its author's rating. Replying notifies the comment author and links to that comment; new-comment notifications link administrators to that comment in `/panel/reviews`.
+
 - Products may be active or inactive, and stock must never become negative.
 - The final product price is calculated from the base price and an active product discount. Product discounts must be between 0% and 100%.
 - A product discount with no end date is permanent. A timed discount is active only while its saved end date is in the future; expired discounts no longer affect displayed prices, cart totals, checkout totals, or new order snapshots.
@@ -126,7 +128,7 @@ Sources: [`User.ts`](../src/models/User.ts), [`profileActions.ts`](../src/action
 - Reviews may be submitted only by authenticated users, and the submitted `userId` must match the current session.
 - Ratings must be integers from 1 to 5. Review text is limited to 500 characters.
 - Each user may submit only one review per product; this is enforced by a database unique index.
-- After a review is created, the product's review count and average rating are recalculated and stored. The average is rounded to one decimal place.
+- After a rating is created or updated, the product's vote count and average rating are recalculated from unique product ratings and stored. The average is rounded to one decimal place.
 - The current implementation does not require a previous purchase before submitting a review.
 
 Sources: [`reviewActions.ts`](../src/actions/reviewActions.ts), [`Review.ts`](../src/models/Review.ts)

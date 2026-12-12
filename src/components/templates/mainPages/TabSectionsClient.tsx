@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { FileText, Settings2, MessageSquare } from "lucide-react";
 import { e2p } from "@/utils/replaceNumbers";
 import ProductSpecsTable from "./ProductSpecsTable";
@@ -21,6 +22,8 @@ interface TabSectionsClientProps {
   userId?: string;
   productId: string;
   reviews: ProductReview[];
+  ratings: Array<{ rating: number }>;
+  currentUserRating: number;
   rating: number;
 }
 
@@ -49,11 +52,17 @@ export default function TabSectionsClient({
   userId,
   productId,
   reviews,
+  ratings,
+  currentUserRating,
   rating,
 }: TabSectionsClientProps) {
+  const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState<TabId>("specs");
+  useEffect(() => {
+    if (searchParams.has("review")) setActiveTab("reviews");
+  }, [searchParams]);
 
-  const reviewsCount = product.numReviews;
+  const reviewsCount = reviews.length;
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 overflow-hidden">
@@ -111,8 +120,12 @@ export default function TabSectionsClient({
             productId={productId}
             userId={userId}
             initialReviews={reviews}
+            ratings={ratings}
+            currentUserRating={currentUserRating}
+            targetReviewId={searchParams.get("review") ?? undefined}
             rating={rating}
-            reviewCount={reviewsCount}
+            reviewCount={product.numReviews}
+            commentCount={reviewsCount}
           />
         </div>
       </div>

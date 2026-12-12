@@ -6,6 +6,7 @@ export type NotificationType =
   | "new_order"
   | "payment_received"
   | "new_review"
+  | "review_replied"
   | "order_status_changed";
 
 export interface INotification {
@@ -35,6 +36,7 @@ const notificationSchema = new Schema<INotification>(
         "new_order",
         "payment_received",
         "new_review",
+        "review_replied",
         "order_status_changed",
       ],
       required: true,
@@ -43,7 +45,7 @@ const notificationSchema = new Schema<INotification>(
     message: { type: String, required: true, trim: true, maxlength: 500 },
     href: { type: String, required: true, trim: true, maxlength: 300 },
     entityType: { type: String, enum: ["ticket", "order", "review"], required: true },
-    entityId: { type: Schema.Types.ObjectId, required: true },
+    entityId: { type: Schema.Types.Mixed, required: true },
     eventKey: { type: String, required: true, unique: true, index: true },
     isRead: { type: Boolean, default: false, index: true },
     readAt: { type: Date, default: null },

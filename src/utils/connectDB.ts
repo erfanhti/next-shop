@@ -8,6 +8,7 @@ import Order from "@/models/Order";
 import Wallet from "@/models/Wallet";
 import Coupon from "@/models/Coupon";
 import Review from "@/models/Review";
+import ProductRating from "@/models/ProductRating";
 import WalletTransaction from "@/models/WalletTransaction";
 import Wishlist from "@/models/Wishlist";
 import ShippingMethod from "@/models/ShippingMethod";
@@ -26,6 +27,7 @@ const models = [
   Wallet,
   Coupon,
   Review,
+  ProductRating,
   WalletTransaction,
   Wishlist,
   ShippingMethod,

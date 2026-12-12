@@ -24,7 +24,8 @@ All models live in `src/models`. Models use the `models.X || model<T>(...)` patt
 | `Cart`              | `Cart`                | One shopping cart per user and its product quantities                              |
 | `Order`             | `Order`               | Order snapshot, shipping status, payment state, and cancellation data              |
 | `Coupon`            | `Coupon`              | Percentage discount, activation, expiration, and usage limits                      |
-| `Review`            | `Review`              | User rating and comment for a product                                              |
+| `Review`            | `Review`              | Product comments and public administrator replies                                  |
+| `ProductRating`     | `ProductRating`       | One current rating per user and product                                            |
 | `ShippingMethod`    | `ShippingMethod`      | Shipping key, Persian label, and price                                             |
 | `Wallet`            | `Wallet`              | Current balance, one wallet per user                                               |
 | `WalletTransaction` | `WalletTransaction`   | Auditable wallet charges, payments, refunds, and admin adjustments                 |
@@ -150,15 +151,7 @@ Coupons contain an uppercase unique `code`, a percentage from 1 to 100, an optio
 
 ## Reviews
 
-Reviews reference one product and one user, contain a rating and optional comment, and use timestamps.
-
-The compound unique index is:
-
-```text
-{ product: 1, user: 1 }
-```
-
-This enforces one review per user per product. After insertion, `reviewActions.ts` aggregates the product's review count and average rating and writes those values back to `Product.numReviews` and `Product.rating`.
+Reviews reference one product and one user, contain an optional comment and a rating snapshot, and use timestamps. A user may create any number of comments for the same product. `ProductRating` separately stores the user's current rating, with a unique `{ product: 1, user: 1 }` index; submitting another score updates that record. Product rating statistics aggregate `ProductRating` documents and write the vote count and average to `Product.numReviews` and `Product.rating`. Administrator replies are stored on a comment and shown publicly below it. Run `npm run migrate:reviews` once after deploying this split to migrate the latest existing score per user/product and replace the old review index.
 
 ## Wallet and Wallet Transactions
 

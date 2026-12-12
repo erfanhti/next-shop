@@ -50,7 +50,7 @@ function ProductDetailsPage({ product, categories }: ProductDetailsPageProps) {
   const categoryPath = categoryParts.join(" / ") || "بدون دسته‌بندی";
 
   return (
-    <div className="bg-gray-50 dark:bg-gray-700 min-h-screen dir-rtl text-right font-vazir">
+    <div className="min-h-screen dir-rtl text-right font-vazir">
       {/* هدر صفحه */}
       <div className="max-lg:flex-col max-lg:items-start max-lg:gap-2 flex justify-between items-center mb-8 bg-white dark:bg-gray-800 p-5 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800">
         <div>

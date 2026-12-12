@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/utils/connectDB", () => ({ default: vi.fn() }));
-vi.mock("@/models/Review", () => ({ default: { aggregate: vi.fn() } }));
+vi.mock("@/models/ProductRating", () => ({ default: { aggregate: vi.fn() } }));
 vi.mock("@/models/Product", () => ({
   default: {
     updateOne: vi.fn(),
@@ -23,7 +23,7 @@ vi.mock("@/models/ReviewStatsCursor", () => ({
 }));
 
 import Product from "@/models/Product";
-import Review from "@/models/Review";
+import ProductRating from "@/models/ProductRating";
 import ReviewStatsJob from "@/models/ReviewStatsJob";
 import ReviewStatsCursor from "@/models/ReviewStatsCursor";
 import {
@@ -34,14 +34,14 @@ import {
 } from "@/utils/reviewStats";
 
 const productModel = vi.mocked(Product);
-const reviewModel = vi.mocked(Review);
+const ratingModel = vi.mocked(ProductRating);
 const jobModel = vi.mocked(ReviewStatsJob);
 const cursorModel = vi.mocked(ReviewStatsCursor);
 const productId = "507f1f77bcf86cd799439011";
 
 beforeEach(() => {
   vi.clearAllMocks();
-  reviewModel.aggregate.mockResolvedValue([
+  ratingModel.aggregate.mockResolvedValue([
     { _id: productId, numReviews: 2, avgRating: 4.25 },
   ] as never);
   productModel.updateOne.mockResolvedValue({ acknowledged: true } as never);
@@ -57,11 +57,11 @@ describe("review stats rebuild and repair queue", () => {
   it("rebuilds rounded average and count from persisted reviews", async () => {
     await rebuildReviewStats(productId);
 
-    expect(reviewModel.aggregate).toHaveBeenCalledWith([
+    expect(ratingModel.aggregate).toHaveBeenCalledWith([
       { $match: { product: expect.anything() } },
       {
         $group: {
-          _id: "$product",
+          _id: null,
           numReviews: { $sum: 1 },
           avgRating: { $avg: "$rating" },
         },
@@ -74,7 +74,7 @@ describe("review stats rebuild and repair queue", () => {
   });
 
   it("resets stats to zero when no review documents remain", async () => {
-    reviewModel.aggregate.mockResolvedValueOnce([] as never);
+    ratingModel.aggregate.mockResolvedValueOnce([] as never);
 
     await rebuildReviewStats(productId);
 
@@ -116,7 +116,7 @@ describe("review stats rebuild and repair queue", () => {
         limit: vi.fn().mockReturnValue({ lean: vi.fn().mockResolvedValue([job]) }),
       }),
     } as never);
-    reviewModel.aggregate.mockRejectedValueOnce(new Error("temporary outage"));
+    ratingModel.aggregate.mockRejectedValueOnce(new Error("temporary outage"));
 
     const result = await processReviewStatsRepairs(10);
 
@@ -147,7 +147,7 @@ describe("review stats rebuild and repair queue", () => {
     cursorModel.findOneAndUpdate.mockReturnValue({
       lean: vi.fn().mockResolvedValue({ lastProductId: null }),
     } as never);
-    reviewModel.aggregate
+    ratingModel.aggregate
       .mockResolvedValueOnce([
         { _id: productId, numReviews: 2, avgRating: 4.25 },
       ] as never)

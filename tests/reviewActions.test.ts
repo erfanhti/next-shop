@@ -5,13 +5,14 @@ const { enqueueRepairMock, rebuildStatsMock } = vi.hoisted(() => ({
   enqueueRepairMock: vi.fn(),
   rebuildStatsMock: vi.fn(),
 }));
+const { duplicateErrorMock } = vi.hoisted(() => ({ duplicateErrorMock: vi.fn(() => false) }));
 
 vi.mock("@/utils/connectDB", () => ({ default: vi.fn() }));
 vi.mock("next-auth", () => ({ getServerSession: sessionMock }));
 vi.mock("@/app/api/auth/[...nextauth]/route", () => ({ authOptions: {} }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/utils/errorHelpers", () => ({
-  isMongoDuplicateError: vi.fn(() => false),
+  isMongoDuplicateError: duplicateErrorMock,
 }));
 vi.mock("@/utils/createNotification", () => ({ createNotification: vi.fn() }));
 vi.mock("@/utils/reviewStats", () => ({
@@ -19,7 +20,10 @@ vi.mock("@/utils/reviewStats", () => ({
   rebuildReviewStats: rebuildStatsMock,
 }));
 vi.mock("@/models/Review", () => ({
-  default: { create: vi.fn(), aggregate: vi.fn() },
+  default: { create: vi.fn(), aggregate: vi.fn(), findOne: vi.fn() },
+}));
+vi.mock("@/models/ProductRating", () => ({
+  default: { findOneAndUpdate: vi.fn(), updateOne: vi.fn() },
 }));
 vi.mock("@/models/Product", () => ({
   default: { exists: vi.fn() },
@@ -34,10 +38,15 @@ vi.mock("@/models/User", () => ({
 
 import Review from "@/models/Review";
 import Product from "@/models/Product";
+import User_Shop from "@/models/User";
+import ProductRating from "@/models/ProductRating";
 import { submitReview } from "@/actions/reviewActions";
+import { createNotification } from "@/utils/createNotification";
 
 const reviewModel = vi.mocked(Review);
 const productModel = vi.mocked(Product);
+const userModel = vi.mocked(User_Shop);
+const ratingModel = vi.mocked(ProductRating);
 const validProductId = "507f1f77bcf86cd799439011";
 const userId = "507f191e810c19729de860ea";
 
@@ -45,9 +54,19 @@ beforeEach(() => {
   vi.clearAllMocks();
   sessionMock.mockResolvedValue({ user: { id: userId } });
   productModel.exists.mockResolvedValue({ _id: validProductId } as never);
-  reviewModel.create.mockResolvedValue({} as never);
+  reviewModel.create.mockResolvedValue({ _id: "507f1f77bcf86cd799439099" } as never);
+  ratingModel.findOneAndUpdate.mockResolvedValue({ rating: 5 } as never);
+  reviewModel.findOne.mockReturnValue({
+    select: vi.fn().mockReturnValue({
+      lean: vi.fn().mockResolvedValue({ _id: "507f1f77bcf86cd799439099" }),
+    }),
+  } as never);
+  userModel.find.mockReturnValue({
+    select: vi.fn().mockReturnValue({ lean: vi.fn().mockResolvedValue([{ _id: "507f191e810c19729de860ff" }]) }),
+  } as never);
   rebuildStatsMock.mockResolvedValue(undefined);
   enqueueRepairMock.mockResolvedValue(undefined);
+  duplicateErrorMock.mockReturnValue(false);
 });
 
 describe("submitReview validation", () => {
@@ -87,9 +106,37 @@ describe("submitReview validation", () => {
     expect(reviewModel.create).toHaveBeenCalledWith({
       product: validProductId,
       user: userId,
-      rating: 5,
       comment: "عالی",
     });
+    expect(createNotification).toHaveBeenCalledWith(expect.objectContaining({
+      href: "/panel/reviews?review=507f1f77bcf86cd799439099",
+      entityId: "507f1f77bcf86cd799439099",
+    }));
+  });
+
+  it("updates the unique product rating and creates another independent comment", async () => {
+    const result = await submitReview(validProductId, userId, 4, "دیدگاه دوم");
+
+    expect(result.success).toBe(true);
+    expect(ratingModel.findOneAndUpdate).toHaveBeenCalledWith(
+      { product: validProductId, user: userId },
+      { $set: { rating: 4 } },
+      { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true },
+    );
+    expect(reviewModel.create).toHaveBeenCalledWith({
+      product: validProductId,
+      user: userId,
+      comment: "دیدگاه دوم",
+    });
+  });
+
+  it("updates a rating even when no new comment is supplied", async () => {
+    const result = await submitReview(validProductId, userId, 3, "  ");
+
+    expect(result.success).toBe(true);
+    expect(ratingModel.findOneAndUpdate).toHaveBeenCalled();
+    expect(reviewModel.create).not.toHaveBeenCalled();
+    expect(createNotification).not.toHaveBeenCalled();
   });
 
   it("returns success and queues repair when rating stats rebuild fails", async () => {

@@ -17,12 +17,14 @@ import { IReview } from "@/models/Review";
 import DiscountCountdown from "@/components/modules/mainPage/DiscountCountdown";
 import { isDiscountActive } from "@/utils/productPricing";
 
-interface ProductReview extends Omit<IReview, "user" | "createdAt" | "updatedAt"> {
+interface ProductReview extends Omit<IReview, "user" | "createdAt" | "updatedAt" | "adminRepliedAt"> {
   user: {
     _id: string;
     name: string;
   };
   createdAt?: string;
+  adminReply?: string;
+  adminRepliedAt?: string | null;
 }
 
 interface RelatedProduct extends Omit<IProduct, "category"> {
@@ -44,6 +46,8 @@ interface HomeProductDetailProps {
   initialInCart: boolean;
   currentUserId?: string;
   productReviews: ProductReview[];
+  productRatings: Array<{ rating: number }>;
+  currentUserRating: number;
   initialIsFavorite: boolean;
   relatedProducts: RelatedProduct[];
 }
@@ -53,6 +57,8 @@ export default function HomeProductDetail({
   initialInCart,
   currentUserId,
   productReviews,
+  productRatings,
+  currentUserRating,
   initialIsFavorite,
   relatedProducts,
 }: HomeProductDetailProps) {
@@ -176,7 +182,7 @@ export default function HomeProductDetail({
                 {e2p(product.rating)}
               </span>
               <span className="text-gray-400">
-                ({e2p(product.numReviews)} نظر)
+                ({e2p(product.numReviews)} رأی)
               </span>
             </div>
 
@@ -281,6 +287,8 @@ export default function HomeProductDetail({
         userId={currentUserId}
         productId={product._id}
         reviews={productReviews}
+        ratings={productRatings}
+        currentUserRating={currentUserRating}
         rating={product.rating}
       />
 
