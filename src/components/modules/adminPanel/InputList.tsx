@@ -73,17 +73,17 @@ function InputList({ imageLinks, setImageLinks }: InputListProps) {
 
       <div className="grid grid-cols-1 gap-3">
         {imageLinks.map((item, index) => (
-          <div key={item.id} className="flex items-center gap-2">
+          <div key={item.id} className="flex min-w-0 items-center gap-2">
             <span className="text-xs text-gray-400 w-5">{e2p(index + 1)}</span>
 
             {item.url ? (
-              <div className="flex-1 flex items-center gap-2 p-2 bg-white dark:bg-gray-800 dark:border-gray-900 border border-gray-200 rounded-xl">
+              <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden rounded-xl border border-gray-200 bg-white p-2 dark:border-gray-900 dark:bg-gray-800">
                 <img
                   src={item.url}
                   alt=""
                   className="w-12 h-10 object-cover rounded-lg border"
                 />
-                <span className="text-xs text-gray-500 dark:text-gray-400 truncate flex-1">
+                <span className="min-w-0 flex-1 truncate text-xs text-gray-500 dark:text-gray-400">
                   {item.url.split("/").pop()}
                 </span>
                 <button

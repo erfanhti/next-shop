@@ -1,126 +1,91 @@
 "use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import { DollarSign, Image as ImageIcon, Star, TrendingUp } from "lucide-react";
-import { sp, e2p } from "@/utils/replaceNumbers";
+import { Image as ImageIcon } from "lucide-react";
+import { e2p, sp } from "@/utils/replaceNumbers";
 import type { IProduct } from "@/models/Product";
 import DiscountCountdown from "@/components/modules/mainPage/DiscountCountdown";
-import { isDiscountActive } from "@/utils/productPricing";
 import { getProductPricing } from "@/utils/productPricing";
 import { useDiscountClock } from "@/hooks/useDiscountClock";
 
 interface ProductCardProps {
-  product: IProduct;
+  product: IProduct & { category?: { name?: string } | string };
 }
 
 function ProductCard({ product }: ProductCardProps) {
-  const oneWeekAgo = new Date();
-  oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
-
-  // --- منطق‌های داینامیک ---
-
-  // 1. آیا محصول در 7 روز گذشته ایجاد شده؟
-  const isNew = new Date(product.createdAt) >= oneWeekAgo;
-
-  // 2. آیا محصول تخفیف دارد؟ (فرض میکنیم فیلد discount درصد تخفیف است)
   const now = useDiscountClock(product.discountEndsAt);
   const pricing = getProductPricing(product, now);
-  const hasDiscount = isDiscountActive(product, now);
+  const categoryName =
+    typeof product.category === "object" ? product.category?.name : undefined;
+
   return (
-    <Link href={`/product/${product._id}`}>
-      <div className="group flex flex-col bg-white dark:bg-gray-800 rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-500">
-        {/* بخش تصویر محصول */}
-        <div className="relative w-full aspect-4/3 bg-linear-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center overflow-hidden">
+    <Link href={`/product/${product._id}`} className="block h-full">
+      <article className="group flex h-full flex-col overflow-hidden rounded-[1.65rem] border border-gray-100 bg-white p-3 shadow-[0_10px_30px_rgba(25,25,25,0.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_38px_rgba(25,25,25,0.12)] dark:border-gray-700 dark:bg-gray-800 sm:p-4">
+        <div className="relative aspect-square w-full overflow-hidden rounded-[1.15rem] bg-[#efeee9] dark:bg-gray-700">
           {product.images.length > 0 ? (
             <Image
               src={product.images[0].url}
               alt={product.name}
               fill
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              className="object-cover group-hover:scale-105 transition-transform duration-500"
+              sizes="(max-width: 640px) 45vw, (max-width: 1200px) 30vw, 260px"
+              className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
             />
           ) : (
-            <ImageIcon className="text-gray-300 dark:text-gray-600 transform group-hover:scale-105 transition-transform duration-500" />
+            <div className="flex h-full items-center justify-center">
+              <ImageIcon
+                aria-hidden="true"
+                className="h-10 w-10 text-gray-400 dark:text-gray-500"
+              />
+            </div>
           )}
 
-          {/* کانتینر بج‌ها (تخفیف و جدید) */}
-          <div className="absolute inset-x-0 top-3 flex flex-wrap items-start justify-between gap-2 px-3">
-            {hasDiscount && product.discountEndsAt && (
-              <DiscountCountdown endsAt={product.discountEndsAt} />
-            )}
-            {/* بج تخفیف (داینامیک) */}
-            {hasDiscount && (
-              <div className="flex items-center gap-1 bg-red-400 text-white text-xs font-black px-3 py-1.5 rounded-full shadow-lg transition-transform duration-500">
-                <span>{e2p(product.discount)}% تخفیف</span>
-              </div>
-            )}
+          {pricing.hasActiveDiscount && (
+            <span className="absolute right-2.5 top-2.5 rounded-full bg-[#d92f42] px-3 py-1.5 text-xs font-extrabold text-white shadow-sm">
+              {e2p(product.discount)}٪ تخفیف
+            </span>
+          )}
 
-            {/* بج محصول جدید (داینامیک)
-            {isNew && (
-              <div className="flex items-center gap-1 bg-sky-500 text-white text-xs font-black px-3 py-1.5 rounded-full shadow-lg transition-transform duration-500">
-                <TrendingUp className="w-3 h-3" />
-                <span>جدید</span>
-              </div>
-            )} */}
-          </div>
+          {pricing.hasActiveDiscount && product.discountEndsAt && (
+            <DiscountCountdown
+              endsAt={product.discountEndsAt}
+              className="absolute inset-x-2.5 bottom-2.5 flex max-w-none justify-between rounded-xl bg-[#19171c] px-3 py-2.5 text-white shadow-none"
+            />
+          )}
         </div>
 
-        {/* محتوای کارت */}
-        <div className="flex flex-col grow p-4">
-          {/* نام محصول */}
-          <div className="mb-3 flex flex-col justify-center">
-            <h2 className="font-bold text-gray-800 dark:text-gray-100 text-lg line-clamp-1">
-              {product.name}
-            </h2>
-            <div className="flex items-center gap-2 mt-2">
-              <div className="flex items-center gap-1 bg-gray-50 dark:bg-gray-800 px-2 py-1 rounded-lg">
-                <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                <span className="text-sm font-bold text-gray-800 dark:text-white">
-                  {e2p(product.rating)}
-                </span>
-              </div>
-              <span className="text-xs text-gray-500 dark:text-gray-400">
-                (از مجموع {e2p(product.numReviews)} رأی)
-              </span>
-            </div>
+        <div className="flex grow flex-col px-1 pt-4 sm:px-2 sm:pt-5">
+          <div className="mb-1 min-h-4 text-xs font-medium text-gray-500 dark:text-gray-400">
+            {categoryName ?? ""}
           </div>
+          <h2 className="line-clamp-2 min-h-12 text-sm font-extrabold leading-6 text-gray-900 dark:text-gray-100 sm:text-base">
+            {product.name}
+          </h2>
 
-          {/* بخش قیمت داینامیک */}
-          <div className="flex min-w-0 flex-col items-stretch gap-3 rounded-2xl bg-gray-50 p-3 dark:bg-gray-700/50 sm:p-4">
+          <div
+            className="mt-auto flex min-h-10 flex-wrap items-baseline justify-start gap-x-2 gap-y-1 pt-2"
+            dir="rtl"
+          >
             {product.stock === 0 ? (
-              <span className="mx-auto text-gray-400">---ناموجود---</span>
+              <span className="text-md font-medium text-gray-400">ناموجود</span>
             ) : (
               <>
-                <div className="flex min-w-0 items-center gap-2 text-gray-500 dark:text-gray-400">
-                  <DollarSign className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
-                  <span className="text-sm font-medium">قیمت کالا</span>
-                </div>
-
-                <div className="flex min-w-0 flex-col items-start gap-2">
-                  {/* اگر تخفیف داشت، قیمت اصلی را خط خورده نشان بده */}
-                  {hasDiscount && (
-                    <span className="text-sm text-gray-400 dark:text-gray-500 line-through">
-                      {sp(product.price)}
-                    </span>
-                  )}
-
-                  {/* قیمت نهایی (با یا بدون تخفیف) */}
-                  <div className="flex w-full min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
-                    <span
-                      className={`min-w-0 wrap-break-word font-black text-xl ${hasDiscount ? "text-green-600" : "text-sky-600 dark:text-sky-400"}`}
-                    >
-                      {sp(pricing.finalPrice)}
-                    </span>
-                    <span className="shrink-0 text-xs font-bold text-gray-400 dark:text-gray-500">
-                      تومان
-                    </span>
-                  </div>
-                </div>
+                <span className="text-base font-black tracking-tight text-gray-950 dark:text-white sm:text-lg">
+                  {sp(pricing.finalPrice)}
+                </span>
+                <span className="text-md font-medium text-gray-500 dark:text-gray-400">
+                  تومان
+                </span>
+                {pricing.hasActiveDiscount && (
+                  <span className="mr-1 text-md text-gray-400 line-through dark:text-gray-500">
+                    {sp(product.price)}
+                  </span>
+                )}
               </>
             )}
           </div>
         </div>
-      </div>
+      </article>
     </Link>
   );
 }
