@@ -102,6 +102,7 @@ function InputText({
               <input
                 id={id}
                 type="number"
+                inputMode="numeric"
                 name={name}
                 min={0}
                 max={maxLimit}
