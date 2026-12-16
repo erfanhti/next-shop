@@ -24,6 +24,7 @@ import {
   Bell,
   UserStar,
   UserRoundCog,
+  ChevronDown,
 } from "lucide-react";
 import NotificationBell from "@/components/modules/notifications/NotificationBell";
 
@@ -34,32 +35,60 @@ interface NavItem {
   exact?: boolean;
 }
 
+interface NavGroup {
+  id: string;
+  label: string;
+  items: NavItem[];
+}
+
 interface PanelAdminLayoutProps {
   children: ReactNode;
 }
 
-const navItems: NavItem[] = [
-  { href: "/panel", label: "داشبورد", icon: Home, exact: true },
-  { href: "/panel/products/add", label: "افزودن محصول", icon: PlusCircle },
-  { href: "/panel/products", label: "لیست محصولات", icon: Layers },
-  { href: "/panel/category", label: "مدیریت دسته‌بندی‌ها", icon: Grid },
-  { href: "/panel/users", label: "لیست کاربرها", icon: Users },
-  { href: "/panel/orders", label: "مدیریت سفارشات", icon: ShoppingBag },
-  { href: "/panel/coupons", label: "مدیریت کد های تخفیف", icon: Percent },
+const navGroups: NavGroup[] = [
   {
-    href: "/panel/shippingMethods",
-    label: "مدیریت روش های ارسال ",
-    icon: Truck,
+    id: "overview",
+    label: "نمای کلی",
+    items: [
+      { href: "/panel", label: "داشبورد", icon: Home, exact: true },
+      { href: "/panel/notifications", label: "اعلان‌ها", icon: Bell },
+    ],
   },
+  {
+    id: "sales",
+    label: "فروش و سفارش‌ها",
+    items: [
+      { href: "/panel/orders", label: "مدیریت سفارشات", icon: ShoppingBag },
+      { href: "/panel/coupons", label: "مدیریت کد های تخفیف", icon: Percent },
+      {
+        href: "/panel/shippingMethods",
+        label: "مدیریت روش های ارسال ",
+        icon: Truck,
+      },
+    ],
+  },
+  {
+    id: "catalog",
+    label: "محصولات و دسته‌بندی‌ها",
+    items: [
+      { href: "/panel/products", label: "لیست محصولات", icon: Layers },
+      { href: "/panel/products/add", label: "افزودن محصول", icon: PlusCircle },
+      { href: "/panel/category", label: "مدیریت دسته‌بندی‌ها", icon: Grid },
+    ],
+  },
+];
+
+const standaloneNavItems: NavItem[] = [
+  { href: "/panel/users", label: "مدیریت کاربرها", icon: Users },
   { href: "/panel/tickets", label: "مدیریت تیکت‌ها", icon: MessageSquare },
-  { href: "/panel/reviews", label: "مدیریت نظرها", icon: MessageCircle },
-  { href: "/panel/notifications", label: "اعلان‌ها", icon: Bell },
+  { href: "/panel/reviews", label: "مدیریت کامنت ها", icon: MessageCircle },
   { href: "/panel/profile", label: "مشخصات ادمین", icon: UserRoundCog },
 ];
 
 function PanelAdminLayout({ children }: PanelAdminLayoutProps) {
   const pathname = usePathname();
   const [isOpenMenu, setIsOpenMenu] = useState(false);
+  const [openGroupIds, setOpenGroupIds] = useState<string[]>([]);
 
   useEffect(() => {
     if (!isOpenMenu) return;
@@ -78,8 +107,16 @@ function PanelAdminLayout({ children }: PanelAdminLayoutProps) {
 
   const isActive = (item: NavItem): boolean => {
     if (item.exact) return pathname === item.href;
-    return pathname.endsWith(item.href);
+    return pathname === item.href || pathname.startsWith(`${item.href}/`);
   };
+
+  const activeGroupId = navGroups.find((group) =>
+    group.items.some(isActive),
+  )?.id;
+
+  useEffect(() => {
+    setOpenGroupIds(activeGroupId ? [activeGroupId] : []);
+  }, [activeGroupId]);
 
   const activeClass = (item: NavItem): string =>
     isActive(item)
@@ -152,15 +189,74 @@ function PanelAdminLayout({ children }: PanelAdminLayoutProps) {
               <X className="w-6 h-6" />
             </button>
           </div>
-          <nav className="flex flex-col gap-1.5 font-medium text-sm">
-            {navItems.map((item) => (
+          <nav
+            className="flex flex-col gap-1.5 font-medium text-sm"
+            aria-label="دسترسی‌های پنل"
+          >
+            {navGroups.map((group) => {
+              const isOpen = openGroupIds.includes(group.id);
+              const hasActiveItem = group.items.some(isActive);
+
+              return (
+                <section key={group.id} className="rounded-xl">
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={`panel-nav-${group.id}`}
+                    onClick={() =>
+                      setOpenGroupIds((current) =>
+                        isOpen
+                          ? current.filter((id) => id !== group.id)
+                          : [...current, group.id],
+                      )
+                    }
+                    className={`flex w-full items-center justify-between rounded-xl px-3 py-3 text-right transition-colors ${
+                      hasActiveItem
+                        ? "text-sky-700 dark:text-sky-400"
+                        : "text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+                    }`}
+                  >
+                    <span>{group.label}</span>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <div
+                      id={`panel-nav-${group.id}`}
+                      className="flex flex-col gap-1 pr-2"
+                    >
+                      {group.items.map((item) => (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          onClick={closeMenu}
+                          aria-current={isActive(item) ? "page" : undefined}
+                          className={`flex items-center gap-3 rounded-xl p-3 transition-all duration-200 ${activeClass(item)}`}
+                        >
+                          <item.icon className="h-5 w-5 shrink-0" />
+                          {item.label}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              );
+            })}
+            <div
+              aria-hidden="true"
+              className="my-2 border-t border-gray-200 dark:border-gray-700"
+            />
+            {standaloneNavItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={closeMenu}
-                className={`flex items-center gap-3 p-3 rounded-xl transition-all duration-200 ${activeClass(item)}`}
+                aria-current={isActive(item) ? "page" : undefined}
+                className={`flex items-center gap-3 rounded-xl p-3 transition-all duration-200 ${activeClass(item)}`}
               >
-                <item.icon className="w-5 h-5" />
+                <item.icon className="h-5 w-5 shrink-0" />
                 {item.label}
               </Link>
             ))}

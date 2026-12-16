@@ -33,8 +33,8 @@ function DesktopProductFilters({
   const labelClass = "text-xs font-bold text-gray-500 dark:text-gray-300";
 
   return (
-    <section className="relative hidden rounded-2xl border border-gray-200 bg-gray-100 p-4 shadow-md dark:border-gray-700 dark:bg-gray-800 md:block">
-      <div className="mb-5 border-b border-gray-200 pb-5 dark:border-gray-700">
+    <section className="relative hidden rounded-2xl bg-gray-100 p-4 shadow-md dark:border-gray-700 dark:bg-gray-800 md:block">
+      <div className="mb-5 border-b border-gray-200 pb-4 dark:border-gray-700">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300">
             <SlidersHorizontal size={19} />
