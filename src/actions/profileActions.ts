@@ -8,6 +8,7 @@ import { hashPassword, comparePassword } from "@/utils/authPassword";
 import { revalidatePath } from "next/cache";
 import { passwordSchema, profileSchema, addressSchema } from "@/lib/validation";
 import { z } from "zod";
+import { requireAdmin } from "@/utils/requireAdminFn";
 
 // ─────────────────────────────────────────
 type ProfileFormErrors = z.inferFlattenedErrors<
@@ -67,6 +68,7 @@ async function updateProfileInternal(
   formData: FormData,
 ): Promise<ProfileActionState> {
   try {
+    await requireAdmin();
     await connectDB();
 
     const userId = await getCurrentUserId();
@@ -144,6 +146,7 @@ async function updatePasswordInternal(
   formData: FormData,
 ): Promise<PasswordActionState> {
   try {
+    await requireAdmin();
     await connectDB();
 
     const userId = await getCurrentUserId();

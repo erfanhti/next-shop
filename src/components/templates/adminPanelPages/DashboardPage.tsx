@@ -58,6 +58,8 @@ interface CouponsData {
 }
 
 interface DashboardPageProps {
+  adminName: string;
+  adminEmail: string;
   overviewStats: OverviewStats;
   initialOrdersData: OrdersAnalyticsData;
   initialUsersData: UsersAnalyticsData;
@@ -131,6 +133,8 @@ function useAnalyticsSection<T>(
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
 export default function DashboardPage({
+  adminName,
+  adminEmail,
   overviewStats,
   initialOrdersData,
   initialUsersData,
@@ -161,6 +165,10 @@ export default function DashboardPage({
       <div className="bg-linear-to-l from-sky-600 to-sky-800 rounded-2xl p-6 text-white shadow-md">
         <h1 className="text-2xl font-black mb-1">داشبورد مدیریت</h1>
         <p className="text-sky-100 text-sm">خلاصه کامل عملکرد فروشگاه</p>
+        <div className="mt-4 flex flex-col gap-1 border-t border-white/20 pt-3 text-sm sm:flex-row sm:items-center sm:gap-5">
+          <span className="font-semibold">{adminName}</span>
+          <span className="text-sky-100">{adminEmail}</span>
+        </div>
       </div>
 
       {/* ── Primary stat cards ── */}

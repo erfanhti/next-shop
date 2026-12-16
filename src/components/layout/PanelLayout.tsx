@@ -23,6 +23,7 @@ import {
   UserIcon,
   Bell,
   UserStar,
+  UserRoundCog,
 } from "lucide-react";
 import NotificationBell from "@/components/modules/notifications/NotificationBell";
 
@@ -53,6 +54,7 @@ const navItems: NavItem[] = [
   { href: "/panel/tickets", label: "مدیریت تیکت‌ها", icon: MessageSquare },
   { href: "/panel/reviews", label: "مدیریت نظرها", icon: MessageCircle },
   { href: "/panel/notifications", label: "اعلان‌ها", icon: Bell },
+  { href: "/panel/profile", label: "مشخصات ادمین", icon: UserRoundCog },
 ];
 
 function PanelAdminLayout({ children }: PanelAdminLayoutProps) {
