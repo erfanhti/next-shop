@@ -18,9 +18,24 @@ interface ProductsQuery {
   stock?: number | { $gt: number };
   name?: { $regex: string; $options: string };
   price?: { $gte?: number; $lte?: number };
+  $or?: Array<{
+    discount?: number;
+    discountEndsAt?: Date | null | { $gt?: Date; $lte?: Date; $in?: null[] };
+  }>;
+  discountEndsAt?: { $gt: Date };
 }
 
-export default function Products({ searchParams }) {
+type ProductsSearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+interface ProductsPageProps {
+  searchParams: ProductsSearchParams;
+}
+
+function firstParam(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+export default function Products({ searchParams }: ProductsPageProps) {
   return (
     <Suspense fallback={<PageSkeleton variant="table" />}>
       <ProductsContent searchParams={searchParams} />
@@ -28,21 +43,33 @@ export default function Products({ searchParams }) {
   );
 }
 
-async function ProductsContent({ searchParams }) {
+async function ProductsContent({ searchParams }: ProductsPageProps) {
   await connection();
 
   try {
     await connectDB();
 
     const {
-      category,
-      isActive,
-      hasDiscount,
-      stock,
-      search,
-      minPrice,
-      maxPrice,
+      category: categoryParam,
+      isActive: isActiveParam,
+      hasDiscount: hasDiscountParam,
+      stock: stockParam,
+      search: searchParam,
+      minPrice: minPriceParam,
+      maxPrice: maxPriceParam,
+      discountType: discountTypeParam,
+      sort: sortParam,
     } = await searchParams;
+
+    const category = firstParam(categoryParam);
+    const isActive = firstParam(isActiveParam);
+    const hasDiscount = firstParam(hasDiscountParam);
+    const stock = firstParam(stockParam);
+    const search = firstParam(searchParam);
+    const minPrice = firstParam(minPriceParam);
+    const maxPrice = firstParam(maxPriceParam);
+    const discountType = firstParam(discountTypeParam);
+    const sort = firstParam(sortParam);
 
     const { currentPage, skip, limit } = await paginationData(searchParams, 10);
 
@@ -78,8 +105,32 @@ async function ProductsContent({ searchParams }) {
       };
     }
     if (isActive) query.isActive = isActive === "true";
-    if (hasDiscount === "true") query.discount = { $gt: 0 };
-    if (hasDiscount === "false") query.discount = 0;
+    if (discountType === "discounted") {
+      query.discount = { $gt: 0 };
+      query.$or = [
+        { discountEndsAt: null },
+        { discountEndsAt: { $gt: new Date() } },
+      ];
+    } else if (discountType === "timed") {
+      query.discount = { $gt: 0 };
+      query.discountEndsAt = { $gt: new Date() };
+    } else if (discountType === "none") {
+      query.$or = [
+        { discount: 0 },
+        { discountEndsAt: { $lte: new Date() } },
+      ];
+    } else if (hasDiscount === "true") {
+      query.discount = { $gt: 0 };
+      query.$or = [
+        { discountEndsAt: null },
+        { discountEndsAt: { $gt: new Date() } },
+      ];
+    } else if (hasDiscount === "false") {
+      query.$or = [
+        { discount: 0 },
+        { discountEndsAt: { $lte: new Date() } },
+      ];
+    }
     if (stock === "true") query.stock = { $gt: 0 };
     if (stock === "false") query.stock = 0;
     if (search) query.name = { $regex: search, $options: "i" };
@@ -89,11 +140,22 @@ async function ProductsContent({ searchParams }) {
       if (maxPrice) query.price.$lte = +maxPrice;
     }
 
+    const sortOptions: Record<string, Record<string, 1 | -1>> = {
+      newest: { createdAt: -1, _id: -1 },
+      oldest: { createdAt: 1, _id: 1 },
+      rating_desc: { rating: -1, _id: -1 },
+      rating_asc: { rating: 1, _id: 1 },
+    };
+    const productSort =
+      typeof sort === "string" && sortOptions[sort]
+        ? sortOptions[sort]
+        : sortOptions.newest;
+
     const [paginatedProducts, statsAggregation, categoryList] =
       await Promise.all([
         Product.find(query)
           .populate("category")
-          .sort({ createdAt: -1 })
+          .sort(productSort)
           .skip(skip)
           .limit(limit),
 

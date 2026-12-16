@@ -2,6 +2,7 @@
 
 import { ChevronDown, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 export interface CategoryComboboxItem {
   _id: string;
@@ -78,6 +79,8 @@ function CategoryCombobox({
   const [isOpen, setIsOpen] = useState(false);
   const [internalValue, setInternalValue] = useState(defaultValue);
   const rootRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const [menuRect, setMenuRect] = useState<DOMRect | null>(null);
   const options = useMemo(() => flattenCategories(categories), [categories]);
 
   const isControlled = value !== undefined;
@@ -91,11 +94,32 @@ function CategoryCombobox({
 
   useEffect(() => {
     const handleOutsideClick = (event: MouseEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setIsOpen(false);
+      if (
+        !rootRef.current?.contains(event.target as Node) &&
+        !menuRef.current?.contains(event.target as Node)
+      ) {
+        setIsOpen(false);
+      }
     };
     document.addEventListener("mousedown", handleOutsideClick);
     return () => document.removeEventListener("mousedown", handleOutsideClick);
   }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const updateMenuRect = () => {
+      const button = rootRef.current?.querySelector("button");
+      if (button) setMenuRect(button.getBoundingClientRect());
+    };
+    updateMenuRect();
+    window.addEventListener("resize", updateMenuRect);
+    window.addEventListener("scroll", updateMenuRect, true);
+    return () => {
+      window.removeEventListener("resize", updateMenuRect);
+      window.removeEventListener("scroll", updateMenuRect, true);
+    };
+  }, [isOpen]);
 
   const selectCategory = (nextValue: string) => {
     if (!isControlled) setInternalValue(nextValue);
@@ -107,7 +131,7 @@ function CategoryCombobox({
   return (
     <div
       ref={rootRef}
-      className={`relative flex flex-col gap-1 ${className}`}
+      className={`relative flex flex-col gap-1 ${isOpen ? "z-50" : "z-0"} ${className}`}
       dir="rtl"
     >
       {label && (
@@ -120,23 +144,39 @@ function CategoryCombobox({
         id={id}
         type="button"
         onClick={() => setIsOpen((open) => !open)}
-        className="flex w-full items-center justify-between rounded-xl p-4 bg-[#f4f4f4] text-right outline-none transition-all focus:ring-1 focus:ring-sky-500 dark:bg-gray-700 dark:text-gray-300"
+        className="flex w-full items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-right text-sm font-medium text-gray-800 outline-none transition-all focus:ring-1 focus:ring-sky-500 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100"
 
         aria-haspopup="listbox"
         aria-expanded={isOpen}
       >
         <span
-          className={selectedOption ? "dark:text-gray-300" : "text-neutral-400"}
+          className={
+            selectedOption
+              ? "text-gray-800 dark:text-gray-100"
+              : "text-gray-600 dark:text-gray-300"
+          }
         >
           {selectedOption?.path ?? emptyLabel}
         </span>
-        <span className="text-gray-400">
+        <span className="text-gray-500 dark:text-gray-300">
           <ChevronDown />
         </span>
       </button>
 
-      {isOpen && (
-        <div className="absolute right-0 top-full z-50 mt-1 w-full rounded-lg border border-gray-200 bg-white p-2 shadow-xl dark:border-gray-600 dark:bg-gray-800">
+      {isOpen && menuRect && typeof document !== "undefined" && createPortal(
+        <div
+          ref={menuRef}
+          className="fixed z-120 w-full rounded-lg border border-gray-200 bg-white p-2 shadow-xl dark:border-gray-600 dark:bg-gray-800"
+          style={{
+            left: menuRect.left,
+            top:
+              menuRect.bottom + 300 <= window.innerHeight
+                ? menuRect.bottom + 4
+                : Math.max(8, menuRect.top - 300),
+            width: menuRect.width,
+            maxHeight: Math.min(300, window.innerHeight - 16),
+          }}
+        >
           <div className="relative">
             <input
               autoFocus
@@ -185,7 +225,8 @@ function CategoryCombobox({
               </p>
             )}
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

@@ -9,6 +9,8 @@ import "rc-slider/assets/index.css";
 interface PriceFilterProps {
   minLimit?: number;
   maxLimit?: number;
+  value?: PriceRange;
+  onValueChange?: (value: PriceRange) => void;
 }
 
 type PriceRange = [number, number];
@@ -16,30 +18,41 @@ type PriceRange = [number, number];
 const PriceFilter = ({
   minLimit = 0,
   maxLimit = 1000000000,
+  value,
+  onValueChange,
 }: PriceFilterProps) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const pathname = usePathname();
 
-  const currentMin = Number(searchParams.get("minPrice")) ?? minLimit;
+  const currentMin = Number(searchParams.get("minPrice") ?? minLimit);
   const currentMax = Number(searchParams.get("maxPrice")) || maxLimit;
 
-  const [range, setRange] = useState<PriceRange>([currentMin, currentMax]);
+  const [internalRange, setInternalRange] = useState<PriceRange>([currentMin, currentMax]);
+  const range = value ?? internalRange;
 
   useEffect(() => {
-    setRange([currentMin, currentMax]);
-  }, [currentMin, currentMax]);
+    if (!value) setInternalRange([currentMin, currentMax]);
+  }, [currentMin, currentMax, value]);
 
   const handleChange = (value: number | number[]) => {
     if (!Array.isArray(value)) return;
 
-    setRange([value[0], value[1]]);
+    const nextRange: PriceRange = [value[0], value[1]];
+    if (onValueChange) onValueChange(nextRange);
+    else setInternalRange(nextRange);
   };
 
   const handleChangeComplete = (value: number | number[]) => {
+    if (onValueChange) {
+      if (!Array.isArray(value)) return;
+      onValueChange([value[0], value[1]]);
+      return;
+    }
     const params = new URLSearchParams(searchParams.toString());
     params.set("minPrice", value[0].toString());
     params.set("maxPrice", value[1].toString());
+    params.set("page", "1");
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
@@ -49,7 +62,7 @@ const PriceFilter = ({
         <label className="text-xs font-bold text-gray-500 dark:text-gray-300 uppercase tracking-wider">
           محدوده قیمت (تومان)
         </label>
-        <div className="flex gap-2 text-xs font-bold text-sky-700 dark:text-gray-300 bg-sky-50 dark:bg-sky-600 px-2 py-0.5 rounded">
+        <div className="flex gap-2 text-xs font-bold text-sky-700 dark:text-gray-300 px-2 py-0.5 rounded">
           <span>از</span>
           <span>{sp(range[0])}</span>
           <span>تا</span>

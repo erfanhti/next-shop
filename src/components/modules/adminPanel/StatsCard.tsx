@@ -8,7 +8,7 @@ interface StatsCardProps {
 
 function StatsCard({ title, value, name }: StatsCardProps) {
   return (
-    <div className="bg-gray-100 dark:bg-gray-800 p-4 rounded-xl shadow-md border-r-4 flex items-center justify-between  border-r-sky-600">
+    <div className="bg-gray-100 dark:bg-gray-800 p-4 rounded-xl shadow-md flex items-center justify-between">
       <div>
         <p className="text-gray-500 dark:text-gray-400 text-sm mb-1">{title}</p>
         <h3 className="text-xl font-bold text-slate-800 dark:text-gray-300">
