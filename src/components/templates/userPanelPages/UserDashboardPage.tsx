@@ -6,7 +6,6 @@ import {
   User,
   Clock,
   CheckCircle,
-  XCircle,
   Package,
 } from "lucide-react";
 

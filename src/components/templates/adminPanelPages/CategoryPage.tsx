@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, CircleCheck, SquarePen } from "lucide-react";
+import { ChevronLeft, SquarePen } from "lucide-react";
 import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 

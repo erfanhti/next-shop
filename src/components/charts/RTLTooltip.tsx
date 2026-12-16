@@ -20,8 +20,6 @@ export default function RTLTooltip({
   payload,
   label,
 }: RTLTooltipProps) {
-  const regex = /^\d{4}-\d{2}-\d{2}$/;
-
   if (!active || !payload?.length) return null;
   return (
     <div
@@ -30,9 +28,6 @@ export default function RTLTooltip({
     >
       <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
         {FORMAT_CHART_LABEL(label ?? "")}
-        {/* {regex.test(label)
-          ? PERSIAN_DATE_FORMATTER.format(new Date(label))
-          : label} */}
       </p>
       {payload.map((entry, i) => (
         <p key={i} className="text-sm font-bold" style={{ color: entry.color }}>

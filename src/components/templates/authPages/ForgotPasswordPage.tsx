@@ -6,7 +6,6 @@ import Link from "next/link";
 import {
   ArrowRight,
   CheckCircle2,
-  LockKeyhole,
   Mail,
   ShieldCheck,
   ShoppingBag,

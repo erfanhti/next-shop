@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Clock3, Timer } from "lucide-react";
+import {  Timer } from "lucide-react";
 import { e2p } from "@/utils/replaceNumbers";
 
 interface DiscountCountdownProps {

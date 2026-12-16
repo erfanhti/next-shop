@@ -26,7 +26,6 @@ import { isAuthError, isInsufficientBalanceError } from "@/utils/errorHelpers";
 import type { ICart } from "@/models/Cart";
 import type { IProduct } from "@/models/Product";
 import { runTransaction } from "@/utils/dbTransaction";
-import type { ClientSession } from "mongoose";
 import { escapeRegex } from "@/utils/sanitizeRegex";
 import { createNotification } from "@/utils/createNotification";
 import { requestPayment } from "@/utils/zarinpal";

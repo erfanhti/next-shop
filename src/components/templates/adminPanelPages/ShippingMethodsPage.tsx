@@ -1,7 +1,6 @@
 "use client";
 
 import EditShippingMethodModal from "@/components/modules/modals/EditShippingMethodModal";
-import toast from "react-hot-toast";
 import InputError from "@/components/elements/InputError";
 import ConfirmModal from "@/components/modules/modals/ConfirmModal";
 import DeleteButton from "@/components/elements/DeleteButton";

@@ -11,7 +11,6 @@ import { sp, e2p } from "@/utils/replaceNumbers";
 import Link from "next/link";
 import Image from "next/image";
 import type { IProduct } from "@/models/Product";
-import { isDiscountActive } from "@/utils/productPricing";
 import { getProductPricing } from "@/utils/productPricing";
 import { useDiscountClock } from "@/hooks/useDiscountClock";
 

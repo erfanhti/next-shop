@@ -290,7 +290,7 @@ export default function TicketThread({
                         ? userName
                         : "\u0634\u0645\u0627"}
                   </p>
-                  <p className="whitespace-pre-wrap break-words text-sm leading-7 text-gray-700 dark:text-gray-200">
+                  <p className="whitespace-pre-wrap wrap-break-word text-sm leading-7 text-gray-700 dark:text-gray-200">
                     {message.body}
                   </p>
                   <p className="mt-2 flex items-center gap-1 text-[11px] text-gray-400">
