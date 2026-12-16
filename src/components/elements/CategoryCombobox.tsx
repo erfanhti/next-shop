@@ -15,6 +15,12 @@ interface CategoryOption extends CategoryComboboxItem {
   path: string;
 }
 
+interface MenuPosition {
+  rect: DOMRect;
+  top: number;
+  maxHeight: number;
+}
+
 interface CategoryComboboxProps {
   categories: CategoryComboboxItem[];
   name?: string;
@@ -80,7 +86,7 @@ function CategoryCombobox({
   const [internalValue, setInternalValue] = useState(defaultValue);
   const rootRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
-  const [menuRect, setMenuRect] = useState<DOMRect | null>(null);
+  const [menuPosition, setMenuPosition] = useState<MenuPosition | null>(null);
   const options = useMemo(() => flattenCategories(categories), [categories]);
 
   const isControlled = value !== undefined;
@@ -110,7 +116,21 @@ function CategoryCombobox({
 
     const updateMenuRect = () => {
       const button = rootRef.current?.querySelector("button");
-      if (button) setMenuRect(button.getBoundingClientRect());
+      if (!button) return;
+
+      const rect = button.getBoundingClientRect();
+      const desiredHeight = Math.min(320, 52 + (filteredOptions.length + 1) * 40);
+      const spaceBelow = window.innerHeight - rect.bottom - 8;
+      const spaceAbove = rect.top - 8;
+      const openAbove = spaceBelow < desiredHeight && spaceAbove > spaceBelow;
+      const availableHeight = openAbove ? spaceAbove : spaceBelow;
+      const maxHeight = Math.max(120, Math.min(desiredHeight, availableHeight));
+
+      setMenuPosition({
+        rect,
+        top: openAbove ? Math.max(8, rect.top - maxHeight - 4) : rect.bottom + 4,
+        maxHeight,
+      });
     };
     updateMenuRect();
     window.addEventListener("resize", updateMenuRect);
@@ -119,7 +139,7 @@ function CategoryCombobox({
       window.removeEventListener("resize", updateMenuRect);
       window.removeEventListener("scroll", updateMenuRect, true);
     };
-  }, [isOpen]);
+  }, [filteredOptions.length, isOpen]);
 
   const selectCategory = (nextValue: string) => {
     if (!isControlled) setInternalValue(nextValue);
@@ -163,18 +183,15 @@ function CategoryCombobox({
         </span>
       </button>
 
-      {isOpen && menuRect && typeof document !== "undefined" && createPortal(
+      {isOpen && menuPosition && typeof document !== "undefined" && createPortal(
         <div
           ref={menuRef}
           className="fixed z-120 w-full rounded-lg border border-gray-200 bg-white p-2 shadow-xl dark:border-gray-600 dark:bg-gray-800"
           style={{
-            left: menuRect.left,
-            top:
-              menuRect.bottom + 300 <= window.innerHeight
-                ? menuRect.bottom + 4
-                : Math.max(8, menuRect.top - 300),
-            width: menuRect.width,
-            maxHeight: Math.min(300, window.innerHeight - 16),
+            left: menuPosition.rect.left,
+            top: menuPosition.top,
+            width: menuPosition.rect.width,
+            maxHeight: menuPosition.maxHeight,
           }}
         >
           <div className="relative">

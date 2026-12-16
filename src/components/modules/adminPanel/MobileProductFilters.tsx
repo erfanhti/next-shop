@@ -14,6 +14,7 @@ import {
   statusOptions,
   stockOptions,
 } from "./productFilterOptions";
+import { e2p } from "@/utils/replaceNumbers";
 
 interface Category {
   name: string;
@@ -70,7 +71,7 @@ function MobileProductFilters({
         </span>
         {filters.activeFilterCount > 0 && (
           <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-sky-600 px-1.5 text-xs text-white">
-            {filters.activeFilterCount}
+            {e2p(filters.activeFilterCount)}
           </span>
         )}
       </button>
